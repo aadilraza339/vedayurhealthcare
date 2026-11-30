@@ -2,6 +2,7 @@ import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import FloatingCall from '@/components/FloatingCall';
+import ContactPopup from '@/components/ContactPopup';
 
 export const metadata = {
   title: 'Vedayur Healthcare — Ayurvedic Wellness',
@@ -88,6 +89,7 @@ export default function RootLayout({ children }) {
         <main id="home">{children}</main>
         <Footer />
         <FloatingCall />
+        <ContactPopup />
       </body>
     </html>
   );
