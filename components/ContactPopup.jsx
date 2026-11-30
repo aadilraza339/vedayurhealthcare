@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { getLockEnd, setLockCookie, formatTimeRemaining } from '@/lib/cooldown';
 import { convertHindiDigits, isValidName } from '@/lib/hindiHelper';
+import { sendViaWeb3FormsClient } from '@/lib/web3formsClient';
 
 export default function ContactPopup() {
   const [isOpen, setIsOpen] = useState(false);
@@ -120,6 +121,17 @@ export default function ContactPopup() {
       const data = await res.json();
 
       if (res.ok && data.success) {
+        if (data.web3formsKey) {
+          await sendViaWeb3FormsClient({
+            accessKey: data.web3formsKey,
+            subject: 'New Popup Consultation Lead - Vedayur Healthcare',
+            name: formData.name,
+            phone: formData.phone,
+            area: formData.area,
+            pincode: formData.pincode,
+          });
+        }
+
         // Meta Pixel Lead tracking (strictly 1 Lead event)
         if (typeof window !== 'undefined') {
           if (typeof window.fbqTrackLead === 'function') {

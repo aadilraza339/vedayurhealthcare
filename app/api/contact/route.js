@@ -27,20 +27,30 @@ export async function POST(request) {
     }
 
     const cleanPincode = convertHindiDigits(pincode || '').replace(/\D/g, '');
+    const web3formsKey = process.env.WEB3FORMS_ACCESS_KEY || '';
+    const hasServerApi = Boolean(process.env.BREVO_API_KEY || process.env.RESEND_API_KEY);
 
-    // Trigger email delivery
-    sendNotificationEmail({
-      name: (name || '').trim(),
-      phone: cleanPhone,
-      area: (area || '').trim(),
-      pincode: cleanPincode,
-      subject: 'New Contact Request - Vedayur Healthcare',
-      isContact: true,
-    }).catch((err) => {
-      console.error('Background sendNotificationEmail error:', err);
+    if (hasServerApi || !web3formsKey) {
+      // Trigger server-side email delivery (Brevo / Resend / local SMTP)
+      sendNotificationEmail({
+        name: (name || '').trim(),
+        phone: cleanPhone,
+        area: (area || '').trim(),
+        pincode: cleanPincode,
+        subject: 'New Contact Request - Vedayur Healthcare',
+        isContact: true,
+      }).catch((err) => {
+        console.error('Background sendNotificationEmail error:', err);
+      });
+    } else {
+      console.log('--- NEW CONTACT LEAD RECEIVED (Web3Forms Client Delivery) ---');
+      console.log(`Name: ${(name || '').trim()}, Phone: ${cleanPhone}, Area: ${(area || '').trim()}, Pincode: ${cleanPincode}`);
+    }
+
+    const response = NextResponse.json({
+      success: true,
+      web3formsKey: hasServerApi ? '' : web3formsKey,
     });
-
-    const response = NextResponse.json({ success: true });
     const exp = Date.now() + 864000 * 1000;
     response.cookies.set('vh_form_lock', String(exp), {
       maxAge: 864000,

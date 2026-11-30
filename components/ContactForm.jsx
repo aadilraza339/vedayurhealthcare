@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { getLockEnd, setLockCookie, formatTimeRemaining } from '@/lib/cooldown';
 import { convertHindiDigits, isValidName } from '@/lib/hindiHelper';
+import { sendViaWeb3FormsClient } from '@/lib/web3formsClient';
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -79,6 +80,17 @@ export default function ContactForm() {
       const data = await res.json();
 
       if (res.ok && data.success) {
+        if (data.web3formsKey) {
+          await sendViaWeb3FormsClient({
+            accessKey: data.web3formsKey,
+            subject: 'New Contact Request - Vedayur Healthcare',
+            name: formData.name,
+            phone: formData.phone,
+            area: formData.area,
+            pincode: formData.pincode,
+          });
+        }
+
         // Track Lead
         if (typeof window !== 'undefined') {
           if (typeof window.fbqTrackLead === 'function') {
