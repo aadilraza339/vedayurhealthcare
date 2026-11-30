@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { getLockEnd, setLockCookie, formatTimeRemaining } from '@/lib/cooldown';
+import { convertHindiDigits, isValidName } from '@/lib/hindiHelper';
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -31,12 +32,12 @@ export default function ContactForm() {
     const nameVal = formData.name.trim();
     const phoneVal = formData.phone.trim();
 
-    if (!nameVal || !/^[\p{L}][\p{L}\s.'-]{1,79}$/u.test(nameVal)) {
-      errs.name = 'Please enter a valid name (minimum 2 characters).';
+    if (!isValidName(nameVal)) {
+      errs.name = 'Please enter a valid name (minimum 2 characters). / कृपया मान्य नाम दर्ज करें।';
     }
 
     if (!phoneVal || phoneVal.length < 10) {
-      errs.phone = 'Please enter a valid 10-digit phone number.';
+      errs.phone = 'Please enter a valid 10-digit phone number. / कृपया 10 अंकों का मोबाइल नंबर दर्ज करें।';
     }
 
     setErrors(errs);
@@ -47,9 +48,11 @@ export default function ContactForm() {
     const { name, value } = e.target;
     let cleanVal = value;
     if (name === 'phone') {
-      cleanVal = value.replace(/\D/g, '').slice(0, 14);
+      const converted = convertHindiDigits(value);
+      cleanVal = converted.replace(/\D/g, '').slice(0, 14);
     } else if (name === 'pincode') {
-      cleanVal = value.replace(/\D/g, '').slice(0, 6);
+      const converted = convertHindiDigits(value);
+      cleanVal = converted.replace(/\D/g, '').slice(0, 6);
     }
     setFormData((prev) => ({ ...prev, [name]: cleanVal }));
     if (errors[name]) {

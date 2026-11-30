@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { sendNotificationEmail } from '@/lib/mailer';
+import { convertHindiDigits, isValidName } from '@/lib/hindiHelper';
 
 export async function POST(request) {
   try {
@@ -16,22 +17,27 @@ export async function POST(request) {
       );
     }
 
-    if (!name || name.trim().length < 2) {
-      return NextResponse.json({ error: 'Please enter a valid name.' }, { status: 400 });
+    if (!isValidName(name)) {
+      return NextResponse.json({ error: 'Please enter a valid name (minimum 2 characters).' }, { status: 400 });
     }
 
-    const cleanPhone = (phone || '').replace(/\D/g, '');
+    const cleanPhone = convertHindiDigits(phone || '').replace(/\D/g, '');
     if (cleanPhone.length < 10) {
       return NextResponse.json({ error: 'Please enter a valid 10-digit mobile number.' }, { status: 400 });
     }
 
-    await sendNotificationEmail({
-      name: name.trim(),
+    const cleanPincode = convertHindiDigits(pincode || '').replace(/\D/g, '');
+
+    // Trigger email delivery
+    sendNotificationEmail({
+      name: (name || '').trim(),
       phone: cleanPhone,
       area: (area || '').trim(),
-      pincode: (pincode || '').trim(),
+      pincode: cleanPincode,
       subject: 'New Contact Request - Vedayur Healthcare',
       isContact: true,
+    }).catch((err) => {
+      console.error('Background sendNotificationEmail error:', err);
     });
 
     const response = NextResponse.json({ success: true });

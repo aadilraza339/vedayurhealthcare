@@ -1,7 +1,7 @@
 export default function FloatingCall() {
   return (
     <a
-      href="tel:+917303722421"
+      href="tel:+918858844942"
       className="floating-call"
       aria-label="Call Vedayur Healthcare"
       target="_self"
