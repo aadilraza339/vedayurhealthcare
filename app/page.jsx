@@ -1,6 +1,6 @@
 import Hero from '@/components/Hero';
 import Features from '@/components/Features';
-import EnquiryForm from '@/components/EnquiryForm';
+import OfferSection from '@/components/OfferSection';
 import Treatments from '@/components/Treatments';
 import About from '@/components/About';
 import WhyChoose from '@/components/WhyChoose';
@@ -11,7 +11,7 @@ export default function Home() {
     <>
       <Hero />
       <Features />
-      <EnquiryForm />
+      <OfferSection />
       <Treatments />
       <About />
       <WhyChoose />
