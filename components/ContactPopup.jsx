@@ -5,8 +5,11 @@ import { getLockEnd, setLockCookie, formatTimeRemaining } from '@/lib/cooldown';
 import { convertHindiDigits, isValidName } from '@/lib/hindiHelper';
 import { sendViaWeb3FormsClient } from '@/lib/web3formsClient';
 
+const OFFER_DURATION_SECONDS = 6 * 60; // 6 minutes
+
 export default function ContactPopup() {
   const [isOpen, setIsOpen] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(OFFER_DURATION_SECONDS);
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -20,23 +23,60 @@ export default function ContactPopup() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [lockRemaining, setLockRemaining] = useState(0);
 
+  // Auto-open popup on website visit if not locked/dismissed
   useEffect(() => {
-    // Check if cooldown is active
     const end = getLockEnd();
     const remaining = end > Date.now() ? end - Date.now() : 0;
     setLockRemaining(remaining);
 
-    // If already locked or previously dismissed in this session, do not auto-open
     const dismissed = typeof window !== 'undefined' ? sessionStorage.getItem('vh_popup_dismissed') : null;
     const leadTracked = typeof window !== 'undefined' ? sessionStorage.getItem('vh_lead_tracked') : null;
 
     if (remaining === 0 && !dismissed && !leadTracked) {
-      // Auto open popup smoothly after 600ms on website open
       const timer = setTimeout(() => {
         setIsOpen(true);
       }, 600);
       return () => clearTimeout(timer);
     }
+  }, []);
+
+  // 6-minute live countdown timer
+  useEffect(() => {
+    const STORAGE_KEY = 'vh_offer_end_ts';
+    let endTs = 0;
+
+    try {
+      const saved = sessionStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = parseInt(saved, 10);
+        if (parsed > Date.now()) {
+          endTs = parsed;
+        }
+      }
+      if (!endTs) {
+        endTs = Date.now() + OFFER_DURATION_SECONDS * 1000;
+        sessionStorage.setItem(STORAGE_KEY, String(endTs));
+      }
+    } catch {
+      endTs = Date.now() + OFFER_DURATION_SECONDS * 1000;
+    }
+
+    const tick = () => {
+      const diff = Math.max(0, Math.floor((endTs - Date.now()) / 1000));
+      if (diff <= 0) {
+        endTs = Date.now() + OFFER_DURATION_SECONDS * 1000;
+        try {
+          sessionStorage.setItem(STORAGE_KEY, String(endTs));
+        } catch {}
+        setSecondsLeft(OFFER_DURATION_SECONDS);
+      } else {
+        setSecondsLeft(diff);
+      }
+    };
+
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
   }, []);
 
   // Cooldown countdown interval
@@ -69,17 +109,20 @@ export default function ContactPopup() {
     }
   };
 
+  const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+  const secs = String(secondsLeft % 60).padStart(2, '0');
+
   const validate = () => {
     const errs = {};
     const nameVal = formData.name.trim();
     const phoneVal = formData.phone.trim();
 
     if (!isValidName(nameVal)) {
-      errs.name = 'Please enter a valid name (minimum 2 characters). / कृपया मान्य नाम दर्ज करें।';
+      errs.name = 'कृपया अपना सही नाम दर्ज करें (कम से कम 2 अक्षर)।';
     }
 
     if (!phoneVal || phoneVal.length < 10) {
-      errs.phone = 'Please enter a valid 10-digit phone number. / कृपया 10 अंकों का मोबाइल नंबर दर्ज करें।';
+      errs.phone = 'कृपया 10 अंकों का सही मोबाइल नंबर दर्ज करें।';
     }
 
     setErrors(errs);
@@ -124,7 +167,7 @@ export default function ContactPopup() {
         if (data.web3formsKey) {
           await sendViaWeb3FormsClient({
             accessKey: data.web3formsKey,
-            subject: 'New Popup Consultation Lead - Vedayur Healthcare',
+            subject: 'New Popup Order (Yuva Prash Majun ₹1499) - Vedayur Healthcare',
             name: formData.name,
             phone: formData.phone,
             area: formData.area,
@@ -146,15 +189,15 @@ export default function ContactPopup() {
         setLockRemaining(864000 * 1000);
         setIsSuccess(true);
 
-        // Auto close after 3 seconds
+        // Auto close after 3.5 seconds
         setTimeout(() => {
           setIsOpen(false);
-        }, 3000);
+        }, 3500);
       } else {
-        setServerError(data.error || 'Failed to submit. Please try again.');
+        setServerError(data.error || 'ऑर्डर भेजने में समस्या आई। कृपया पुनः प्रयास करें।');
       }
-    } catch (err) {
-      setServerError('An unexpected network error occurred. Please try again.');
+    } catch {
+      setServerError('नेटवर्क त्रुटि हुई। कृपया थोड़ी देर बाद पुनः प्रयास करें।');
     } finally {
       setIsSubmitting(false);
     }
@@ -171,55 +214,81 @@ export default function ContactPopup() {
       role="dialog"
       aria-modal="true"
     >
-      <div className="vh-popup-card">
+      <div className="vh-popup-card vh-offer-popup-card">
         {/* Close Button */}
         <button
           type="button"
-          className="vh-popup-close-btn"
+          className="vh-popup-close-btn vh-offer-popup-close"
           onClick={handleClose}
-          aria-label="Close form"
+          aria-label="Close offer popup"
         >
           ✕
         </button>
 
-        {/* Modal Header */}
-        <div className="vh-popup-header">
-          <div className="vh-popup-badge">🌿 100% Ayurvedic Care</div>
-          <h2 className="vh-popup-title">
-            Book Free Consultation
-            <span>निःशुल्क परामर्श प्राप्त करें</span>
-          </h2>
-          <p className="vh-popup-subtitle">
-            Fill the form below and our Ayurvedic specialists will contact you for personalized advice.
-          </p>
+        {/* Top Red Offer Banner */}
+        <div className="vh-pop-offer-banner">
+          ऑर्डर करें YUVA PRASH MAJUN
         </div>
 
-        {/* Content Body */}
-        <div className="vh-popup-body">
+        <div className="vh-popup-body vh-pop-offer-body">
+          {/* Product Image + Price + Urgency */}
+          <div className="vh-pop-product-row">
+            <img
+              src="/assets/Images/yuvaprash-majun.jpg"
+              alt="Special Yuva Prash Majun - 100% Ayurvedic"
+              className="vh-pop-product-img"
+            />
+            <div className="vh-pop-price-info">
+              <div className="vh-pop-price-line">
+                <span className="vh-pop-old-price">₹8000/-</span>
+                <span className="vh-pop-new-price">₹1499/-</span>
+              </div>
+              <div className="vh-pop-discount-badge">80% छूट (80% Discount)</div>
+              <div className="vh-pop-stock-line">
+                सिर्फ <span>8-9</span> पैकेट बचे हैं — जल्दी करें!
+              </div>
+            </div>
+          </div>
+
+          <p className="vh-pop-urgency-text">
+            इस ऑफर को दूसरे के पास जाने से पहले अभी ऑफर रेट बुक कर लें!
+          </p>
+
+          {/* 6-Minute Countdown Timer */}
+          <div className="vh-pop-timer-box">
+            <div className="vh-pop-timer-label">ऑफ़र समाप्त होने में शेष समय:</div>
+            <div className="vh-pop-timer-pill">
+              {mins}:{secs}
+            </div>
+            <div className="vh-pop-price-caption">
+              पुरानी कीमत <del>₹8000/-</del>, 80% छूट के साथ — <strong>नई कीमत मात्र ₹1499/-</strong>
+            </div>
+          </div>
+
           {isSuccess ? (
             <div className="vh-popup-success">
               <div className="vh-success-icon">✓</div>
-              <h3>Thank You! धन्यवाद!</h3>
-              <p>Your details have been received successfully.</p>
+              <h3>धन्यवाद! आपका ऑर्डर बुक हो गया है!</h3>
+              <p>आपका विवरण सफलतापूर्वक प्राप्त हो गया है।</p>
               <div className="vh-success-tip">
-                ☎️ Our specialist will call you shortly. Please attend the call.
+                ☎️ हमारे आयुर्वेदिक विशेषज्ञ जल्द ही आपको फ़ोन करेंगे।
                 <br />
-                📞 हमारे विशेषज्ञ जल्द ही आपको फ़ोन करेंगे। कृपया फ़ोन ज़रूर उठाएँ।
+                📞 कृपया फ़ोन ज़रूर उठाएँ।
               </div>
               <button
                 type="button"
                 className="vh-popup-done-btn"
                 onClick={handleClose}
               >
-                Close Window
+                बंद करें (Close)
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate className="vh-popup-form">
               {lockRemaining > 0 && (
                 <div className="vh-popup-alert">
-                  ⏳ You have already submitted an enquiry. Please wait{' '}
-                  <strong>{formatTimeRemaining(lockRemaining)}</strong> before submitting again.
+                  ⏳ आप पहले ही ऑर्डर भेज चुके हैं। कृपया{' '}
+                  <strong>{formatTimeRemaining(lockRemaining)}</strong> प्रतीक्षा करें।
                 </div>
               )}
 
@@ -230,13 +299,13 @@ export default function ContactPopup() {
               {/* Name Field */}
               <div className="vh-popup-field">
                 <label htmlFor="popup-name">
-                  Full Name / नाम <span className="vh-star">*</span>
+                  पूरा नाम (Full Name) <span className="vh-star">*</span>
                 </label>
                 <input
                   id="popup-name"
                   name="name"
                   type="text"
-                  placeholder="e.g. Rahul Sharma"
+                  placeholder="अपना पूरा नाम भरिये"
                   value={formData.name}
                   onChange={handleChange}
                   disabled={lockRemaining > 0 || isSubmitting}
@@ -250,7 +319,7 @@ export default function ContactPopup() {
               {/* Phone Field */}
               <div className="vh-popup-field">
                 <label htmlFor="popup-phone">
-                  Phone Number / फ़ोन नंबर <span className="vh-star">*</span>
+                  मोबाइल नंबर (Active Phone Number) <span className="vh-star">*</span>
                 </label>
                 <div className="vh-phone-wrapper">
                   <span className="vh-phone-prefix">+91</span>
@@ -258,7 +327,8 @@ export default function ContactPopup() {
                     id="popup-phone"
                     name="phone"
                     type="tel"
-                    placeholder="10-digit mobile number"
+                    inputMode="numeric"
+                    placeholder="अपना 10 अंकों का सही मोबाइल नंबर डालें"
                     value={formData.phone}
                     onChange={handleChange}
                     disabled={lockRemaining > 0 || isSubmitting}
@@ -272,12 +342,12 @@ export default function ContactPopup() {
               {/* City & Pincode 2-Column Grid */}
               <div className="vh-popup-row">
                 <div className="vh-popup-field">
-                  <label htmlFor="popup-area">City / Area / शहर</label>
+                  <label htmlFor="popup-area">शहर / क्षेत्र (City)</label>
                   <input
                     id="popup-area"
                     name="area"
                     type="text"
-                    placeholder="e.g. New Delhi"
+                    placeholder="अपना शहर लिखें"
                     value={formData.area}
                     onChange={handleChange}
                     disabled={lockRemaining > 0 || isSubmitting}
@@ -286,12 +356,13 @@ export default function ContactPopup() {
                 </div>
 
                 <div className="vh-popup-field">
-                  <label htmlFor="popup-pincode">Pincode / पिन कोड</label>
+                  <label htmlFor="popup-pincode">पिन कोड (Pincode)</label>
                   <input
                     id="popup-pincode"
                     name="pincode"
-                    type="text"
-                    placeholder="6 digits"
+                    type="tel"
+                    inputMode="numeric"
+                    placeholder="6 अंकों का पिन कोड"
                     value={formData.pincode}
                     onChange={handleChange}
                     disabled={lockRemaining > 0 || isSubmitting}
@@ -303,23 +374,23 @@ export default function ContactPopup() {
               {/* Submit Button */}
               <button
                 type="submit"
-                className="vh-popup-submit-btn"
+                className="vh-pop-offer-submit-btn"
                 disabled={lockRemaining > 0 || isSubmitting}
               >
                 {isSubmitting ? (
                   <span className="vh-spinner-wrap">
-                    <span className="vh-spinner"></span>
-                    Submitting / कृपया प्रतीक्षा करें...
+                    <span className="vh-spinner" style={{ borderColor: 'rgba(255,255,255,0.4)', borderTopColor: '#fff' }}></span>
+                    ऑर्डर बुक हो रहा है...
                   </span>
                 ) : lockRemaining > 0 ? (
-                  `Locked (${formatTimeRemaining(lockRemaining)})`
+                  `लॉक है (${formatTimeRemaining(lockRemaining)})`
                 ) : (
-                  'Get Free Consultation / अभी परामर्श लें →'
+                  'अभी ऑर्डर करें →'
                 )}
               </button>
 
               <div className="vh-popup-privacy">
-                🔒 100% Confidential & Free Consultation | No Spam
+                🔒 आपका डेटा सुरक्षित है — सीमित समय का ऑफ़र
               </div>
             </form>
           )}

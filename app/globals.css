@@ -2127,3 +2127,189 @@ footer .footer-logo {
         grid-template-columns: 1fr;
     }
 }
+
+/* =========================================================
+   OFFER POPUP MODAL OVERRIDES (YUVA PRASH MAJUN)
+   ========================================================= */
+
+.vh-offer-popup-card {
+    max-width: 460px;
+    border: 2px solid #d91c2b;
+    box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.55);
+}
+
+.vh-offer-popup-close {
+    top: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.vh-pop-offer-banner {
+    background: #d91c2b;
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 800;
+    text-align: center;
+    padding: 14px 42px 14px 16px;
+    border-top-left-radius: 15px;
+    border-top-right-radius: 15px;
+    letter-spacing: 0.3px;
+}
+
+.vh-pop-offer-body {
+    padding: 16px 20px 20px;
+}
+
+.vh-pop-product-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+}
+
+.vh-pop-product-img {
+    width: 82px;
+    height: auto;
+    border-radius: 8px;
+    object-fit: cover;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    flex-shrink: 0;
+}
+
+.vh-pop-price-info {
+    text-align: left;
+    flex: 1;
+}
+
+.vh-pop-price-line {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 4px;
+}
+
+.vh-pop-old-price {
+    font-size: 17px;
+    color: #6b7280;
+    text-decoration: line-through;
+    font-weight: 600;
+}
+
+.vh-pop-new-price {
+    font-size: 24px;
+    color: #d91c2b;
+    font-weight: 800;
+}
+
+.vh-pop-discount-badge {
+    display: inline-block;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-bottom: 5px;
+}
+
+.vh-pop-stock-line {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #111827;
+}
+
+.vh-pop-stock-line span {
+    color: #d91c2b;
+    font-size: 14.5px;
+    font-weight: 800;
+}
+
+.vh-pop-urgency-text {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #111827;
+    text-align: center;
+    line-height: 1.4;
+    margin: 0 0 10px;
+}
+
+.vh-pop-timer-box {
+    background: #f9fafb;
+    border: 1.5px dashed #d91c2b;
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+    margin-bottom: 14px;
+}
+
+.vh-pop-timer-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 6px;
+}
+
+.vh-pop-timer-pill {
+    display: inline-block;
+    background: linear-gradient(135deg, #ff6a00 0%, #ff4500 100%);
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 800;
+    padding: 6px 24px;
+    border-radius: 50px;
+    box-shadow: 0 4px 12px rgba(255, 90, 0, 0.3);
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+}
+
+.vh-pop-price-caption {
+    font-size: 12px;
+    color: #374151;
+}
+
+.vh-pop-offer-submit-btn {
+    width: 100%;
+    height: 48px;
+    margin-top: 4px;
+    background: #d91c2b;
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(217, 28, 43, 0.35);
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.vh-pop-offer-submit-btn:hover:not(:disabled) {
+    background: #b91422;
+    transform: translateY(-1px);
+}
+
+.vh-pop-offer-submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+    .vh-pop-offer-banner {
+        font-size: 16px;
+    }
+
+    .vh-pop-product-img {
+        width: 70px;
+    }
+
+    .vh-pop-new-price {
+        font-size: 21px;
+    }
+}
