@@ -1,4 +1,4 @@
-const PING_INTERVAL_MS = 13 * 60 * 1000; // 13 minutes (Render sleeps after 15 minutes of inactivity)
+const PING_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes (Render sleeps after 15 minutes of inactivity)
 
 export async function register() {
   if (
